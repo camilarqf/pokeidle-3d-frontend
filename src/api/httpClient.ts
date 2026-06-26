@@ -4,8 +4,10 @@ const CORRELATION_STORAGE_KEY = "poke-idle-3d-correlation-key";
 const CORRELATION_HEADER = "X-Correlation-Key";
 
 export const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ||
-  "http://localhost:8080";
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") || "";
+
+export const API_TARGET_LABEL = API_BASE_URL || "same-origin /api proxy";
+export const API_ASSET_BASE_URL = API_BASE_URL || "http://localhost:8080";
 
 function createUuid() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -54,9 +56,16 @@ export function normalizeApiError(error: unknown): ApiErrorDetails {
   }
 
   const maybeDetails = (error as { details?: string[] } | null)?.details;
+  const message = error instanceof Error ? error.message : "Erro inesperado ao chamar a API.";
+  const isNetworkFailure = message === "Failed to fetch" || message.toLowerCase().includes("fetch");
+
   return {
-    message: error instanceof Error ? error.message : "Erro inesperado ao chamar a API.",
-    details: Array.isArray(maybeDetails) ? maybeDetails : [],
+    message: isNetworkFailure ? `Backend unreachable at ${API_TARGET_LABEL}.` : message,
+    details: isNetworkFailure
+      ? ["Start the Spring Boot API on this URL, adjust VITE_API_BASE_URL, or check CORS if the API is already running."]
+      : Array.isArray(maybeDetails)
+        ? maybeDetails
+        : [],
     status: 0,
     correlationKey: getCorrelationKey(),
   };
@@ -84,11 +93,15 @@ async function readError(response: Response): Promise<ApiErrorDetails> {
 }
 
 function buildUrl(path: string, query?: Record<string, string | number | null | undefined>) {
-  const url = new URL(`${API_BASE_URL}${path}`);
+  const url = API_BASE_URL
+    ? new URL(`${API_BASE_URL}${path}`)
+    : new URL(path, globalThis.location?.origin ?? "http://localhost");
+
   Object.entries(query ?? {}).forEach(([key, value]) => {
     if (value != null) url.searchParams.set(key, String(value));
   });
-  return url.toString();
+
+  return API_BASE_URL ? url.toString() : `${url.pathname}${url.search}`;
 }
 
 export async function apiRequest<T>(
