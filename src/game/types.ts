@@ -1,9 +1,6 @@
-export type CreatureType =
-  | "NORMAL" | "FIRE" | "WATER" | "GRASS" | "ELECTRIC" | "ICE"
-  | "FIGHTING" | "POISON" | "GROUND" | "FLYING" | "PSYCHIC" | "BUG"
-  | "ROCK" | "GHOST" | "DRAGON" | "DARK" | "STEEL" | "FAIRY";
+import type { MoveCategory, PokemonType } from "@/api/types";
 
-export type MoveCategory = "PHYSICAL" | "SPECIAL" | "STATUS";
+export type CreatureType = PokemonType;
 
 export interface Species {
   id: string;

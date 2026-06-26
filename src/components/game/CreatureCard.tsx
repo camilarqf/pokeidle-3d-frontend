@@ -20,6 +20,7 @@ export function CreatureCard({
 }) {
   const { species, level, currentHp, maxHp, status } = creature;
   const portraitSize = size === "lg" ? 140 : size === "sm" ? 72 : 110;
+  const hasGlbModel = !!species.model3dRef?.toLowerCase().endsWith(".glb");
 
   return (
     <button
@@ -68,6 +69,11 @@ export function CreatureCard({
             </span>
             <TypeBadge type={species.primaryType} size="sm" />
             {species.secondaryType && <TypeBadge type={species.secondaryType} size="sm" />}
+            {hasGlbModel && (
+              <span className="rounded-md bg-accent/15 px-1.5 py-0.5 text-[10px] font-bold text-accent">
+                GLB
+              </span>
+            )}
           </div>
 
           <div className="mt-2">
