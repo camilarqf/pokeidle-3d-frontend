@@ -52,7 +52,7 @@ export function BattleArena({
           <div className="absolute left-[70%] bottom-[48%] z-10 h-[180px] w-[24%] min-w-[180px] -translate-x-1/2">
             <CreatureShowcase
               species={opponent.species}
-              yaw={Math.PI * 0.25}
+              yaw={-Math.PI * 0.25}
               cameraZoom={1.15}
               modelScale={1.55}
               className="min-h-[180px]"
@@ -67,7 +67,7 @@ export function BattleArena({
           <div className="absolute bottom-[10%] left-[24%] z-10 h-[240px] w-[28%] min-w-[220px] -translate-x-1/2">
             <CreatureShowcase
               species={activePlayer.species}
-              yaw={-Math.PI * 0.75}
+              yaw={Math.PI * 0.75}
               cameraZoom={1.32}
               modelScale={1.7}
               className="min-h-[240px]"
