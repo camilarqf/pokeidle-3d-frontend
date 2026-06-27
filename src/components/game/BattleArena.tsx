@@ -49,13 +49,13 @@ export function BattleArena({
 
         {/* Opponent creature — upper right, behind */}
         {opponent ? (
-          <div className="absolute left-[70%] bottom-[49%] z-10 h-[170px] w-[24%] min-w-[180px] -translate-x-1/2">
+          <div className="absolute left-[70%] bottom-[48%] z-10 h-[180px] w-[24%] min-w-[180px] -translate-x-1/2">
             <CreatureShowcase
               species={opponent.species}
-              yaw={0.2}
+              yaw={Math.PI * 0.25}
               cameraZoom={1.15}
               modelScale={1.55}
-              className="min-h-[170px]"
+              className="min-h-[180px]"
             />
           </div>
         ) : (
@@ -64,13 +64,13 @@ export function BattleArena({
 
         {/* Player creature — lower left, foreground, larger */}
         {activePlayer ? (
-          <div className="absolute bottom-[11%] left-[24%] z-10 h-[230px] w-[28%] min-w-[220px] -translate-x-1/2">
+          <div className="absolute bottom-[10%] left-[24%] z-10 h-[240px] w-[28%] min-w-[220px] -translate-x-1/2">
             <CreatureShowcase
               species={activePlayer.species}
-              yaw={Math.PI}
+              yaw={-Math.PI * 0.75}
               cameraZoom={1.32}
               modelScale={1.7}
-              className="min-h-[230px]"
+              className="min-h-[240px]"
             />
           </div>
         ) : (
