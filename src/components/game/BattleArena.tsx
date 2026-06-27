@@ -31,12 +31,12 @@ export function BattleArena({
         <div className="pointer-essential absolute right-[14%] top-[20%] h-8 w-24 rounded-full bg-white/60 blur-md" />
 
         {/* Opponent platform (back, smaller — perspective) */}
-        <div className="pointer-events-none absolute left-[58%] top-[44%] h-10 w-[34%] -translate-x-1/2 rounded-[50%] bg-emerald-700/30 blur-[2px]" />
-        <div className="pointer-events-none absolute left-[58%] top-[45%] h-6 w-[28%] -translate-x-1/2 rounded-[50%] border-2 border-white/40 bg-lime-200/40" />
+        <div className="pointer-events-none absolute left-[70%] top-[50%] h-8 w-[28%] -translate-x-1/2 rounded-[50%] bg-emerald-700/30 blur-[2px]" />
+        <div className="pointer-events-none absolute left-[70%] top-[51%] h-5 w-[22%] -translate-x-1/2 rounded-[50%] border-2 border-white/40 bg-lime-200/45" />
 
         {/* Player platform (front, larger) */}
-        <div className="pointer-events-none absolute bottom-[8%] left-[24%] h-16 w-[44%] -translate-x-1/2 rounded-[50%] bg-emerald-800/35 blur-[3px]" />
-        <div className="pointer-events-none absolute bottom-[10%] left-[24%] h-10 w-[38%] -translate-x-1/2 rounded-[50%] border-[3px] border-white/50 bg-lime-200/50" />
+        <div className="pointer-events-none absolute bottom-[8%] left-[24%] h-14 w-[44%] -translate-x-1/2 rounded-[50%] bg-emerald-800/35 blur-[3px]" />
+        <div className="pointer-events-none absolute bottom-[10%] left-[24%] h-9 w-[38%] -translate-x-1/2 rounded-[50%] border-[3px] border-white/50 bg-lime-200/50" />
 
         {/* Opponent HUD — top-left, compact */}
         {opponent && (
@@ -49,13 +49,13 @@ export function BattleArena({
 
         {/* Opponent creature — upper right, behind */}
         {opponent ? (
-          <div className="absolute right-[6%] top-[18%] z-10 h-[210px] w-[30%] min-w-[220px]">
+          <div className="absolute left-[70%] top-[18%] z-10 h-[220px] w-[30%] min-w-[220px] -translate-x-1/2">
             <CreatureShowcase
               species={opponent.species}
               yaw={0.2}
               cameraZoom={1.15}
-              modelScale={2.0}
-              className="min-h-[210px]"
+              modelScale={1.85}
+              className="min-h-[220px]"
             />
           </div>
         ) : (
@@ -64,12 +64,12 @@ export function BattleArena({
 
         {/* Player creature — lower left, foreground, larger */}
         {activePlayer ? (
-          <div className="absolute bottom-[10%] left-[4%] z-10 h-[300px] w-[34%] min-w-[260px]">
+          <div className="absolute bottom-[12%] left-[24%] z-10 h-[300px] w-[36%] min-w-[260px] -translate-x-1/2">
             <CreatureShowcase
               species={activePlayer.species}
               yaw={Math.PI}
               cameraZoom={1.32}
-              modelScale={2.05}
+              modelScale={2.0}
               className="min-h-[300px]"
             />
           </div>
@@ -129,8 +129,7 @@ function CombatantHud({
   return (
     <div
       className={cn(
-        "rounded-[14px] border-[3px] border-foreground/80 bg-white/95 px-3 py-2 shadow-[0_4px_0_rgba(0,0,0,0.18)] backdrop-blur",
-        align === "right" ? "skew-x-0" : "skew-x-0",
+        "rounded-2xl border border-white/70 bg-white/85 px-3 py-2 shadow-card backdrop-blur",
         className,
       )}
     >
