@@ -21,59 +21,92 @@ export function BattleArena({
 
   return (
     <section className="container mt-4">
-      <div className="relative min-h-[520px] overflow-hidden rounded-3xl border border-border bg-gradient-arena p-4 shadow-card sm:p-6">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[58%] bg-sky-300/30" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-lime-400/25" />
-        <div className="pointer-events-none absolute left-1/2 top-[48%] h-32 w-[86%] -translate-x-1/2 rounded-[50%] border-4 border-white/45" />
-        <div className="pointer-events-none absolute left-[22%] top-[64%] h-20 w-[32%] -translate-x-1/2 rounded-[50%] bg-white/18 blur-sm" />
-        <div className="pointer-events-none absolute left-[73%] top-[34%] h-16 w-[24%] -translate-x-1/2 rounded-[50%] bg-white/18 blur-sm" />
+      <div className="relative min-h-[520px] overflow-hidden rounded-3xl border border-border shadow-card">
+        {/* Sky → ground backdrop with horizon */}
+        <div className="absolute inset-0 bg-gradient-to-b from-sky-300 via-sky-200 to-sky-100" />
+        <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-b from-lime-300/80 via-lime-400/85 to-emerald-500/90" />
+        <div className="absolute inset-x-0 top-[54%] h-px bg-white/40" />
+        {/* Soft clouds */}
+        <div className="pointer-events-none absolute left-[10%] top-[12%] h-10 w-32 rounded-full bg-white/70 blur-md" />
+        <div className="pointer-essential absolute right-[14%] top-[20%] h-8 w-24 rounded-full bg-white/60 blur-md" />
 
-        <div className="relative z-30 flex items-start justify-between gap-3">
-          <TeamSelector
-            player={player}
-            activePlayerId={activePlayer?.species.id ?? ""}
-            onSelectPlayer={onSelectPlayer}
+        {/* Opponent platform (back, smaller — perspective) */}
+        <div className="pointer-events-none absolute left-[58%] top-[44%] h-10 w-[34%] -translate-x-1/2 rounded-[50%] bg-emerald-700/30 blur-[2px]" />
+        <div className="pointer-events-none absolute left-[58%] top-[45%] h-6 w-[28%] -translate-x-1/2 rounded-[50%] border-2 border-white/40 bg-lime-200/40" />
+
+        {/* Player platform (front, larger) */}
+        <div className="pointer-events-none absolute bottom-[8%] left-[24%] h-16 w-[44%] -translate-x-1/2 rounded-[50%] bg-emerald-800/35 blur-[3px]" />
+        <div className="pointer-events-none absolute bottom-[10%] left-[24%] h-10 w-[38%] -translate-x-1/2 rounded-[50%] border-[3px] border-white/50 bg-lime-200/50" />
+
+        {/* Opponent HUD — top-left, compact */}
+        {opponent && (
+          <CombatantHud
+            creature={opponent}
+            align="left"
+            className="absolute left-4 top-4 z-30 w-[240px] sm:w-[260px]"
           />
-          <SideLabel label="Wild encounter" />
-        </div>
-
-        {opponent ? (
-          <>
-            <CombatantHud creature={opponent} className="absolute left-6 top-24 z-20 w-[320px]" compact />
-            <div className="absolute right-[12%] top-[14%] z-10 h-[260px] w-[30%] min-w-[280px]">
-              <CreatureShowcase
-                species={opponent.species}
-                yaw={0.2}
-                cameraZoom={1.15}
-                modelScale={2.15}
-                className="min-h-[260px]"
-              />
-            </div>
-          </>
-        ) : (
-          <ShowcaseEmpty label="Searching" className="absolute right-[12%] top-[22%]" />
         )}
 
-        <VsBadge />
-
-        {activePlayer ? (
-          <>
-            <div className="absolute bottom-[12%] left-[10%] z-10 h-[300px] w-[28%] min-w-[260px]">
-              <CreatureShowcase
-                species={activePlayer.species}
-                yaw={Math.PI}
-                cameraZoom={1.32}
-                modelScale={1.9}
-                className="min-h-[300px]"
-              />
-            </div>
-            <CombatantHud
-              creature={activePlayer}
-              className="absolute bottom-6 right-6 z-20 w-[360px]"
+        {/* Opponent creature — upper right, behind */}
+        {opponent ? (
+          <div className="absolute right-[6%] top-[18%] z-10 h-[210px] w-[30%] min-w-[220px]">
+            <CreatureShowcase
+              species={opponent.species}
+              yaw={0.2}
+              cameraZoom={1.15}
+              modelScale={2.0}
+              className="min-h-[210px]"
             />
-          </>
+          </div>
         ) : (
-          <ShowcaseEmpty label="Select a creature" className="absolute bottom-[22%] left-[10%]" />
+          <ShowcaseEmpty label="Searching…" className="absolute right-[12%] top-[28%]" />
+        )}
+
+        {/* Player creature — lower left, foreground, larger */}
+        {activePlayer ? (
+          <div className="absolute bottom-[10%] left-[4%] z-10 h-[300px] w-[34%] min-w-[260px]">
+            <CreatureShowcase
+              species={activePlayer.species}
+              yaw={Math.PI}
+              cameraZoom={1.32}
+              modelScale={2.05}
+              className="min-h-[300px]"
+            />
+          </div>
+        ) : (
+          <ShowcaseEmpty label="Select a creature" className="absolute bottom-[24%] left-[10%]" />
+        )}
+
+        {/* Player HUD — bottom-right, compact */}
+        {activePlayer && (
+          <CombatantHud
+            creature={activePlayer}
+            align="right"
+            showHpNumbers
+            className="absolute bottom-4 right-4 z-30 w-[260px] sm:w-[280px]"
+          />
+        )}
+
+        {/* Team switcher — slim bar pinned bottom-left, only if >1 */}
+        {player.length > 1 && (
+          <div className="absolute bottom-4 left-4 z-30 flex max-w-[58%] flex-wrap items-center gap-1.5">
+            {player.map((creature) => (
+              <button
+                key={creature.species.id}
+                type="button"
+                onClick={() => onSelectPlayer(creature.species.id)}
+                className={cn(
+                  "rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-sm backdrop-blur transition",
+                  (activePlayer?.species.id ?? "") === creature.species.id
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-white/70 bg-white/85 text-foreground hover:bg-white",
+                  creature.status === "fainted" && "opacity-55",
+                )}
+              >
+                {titleCase(creature.species.name)}
+              </button>
+            ))}
+          </div>
         )}
       </div>
     </section>
@@ -83,80 +116,54 @@ export function BattleArena({
 function CombatantHud({
   creature,
   className,
-  compact = false,
+  align = "left",
+  showHpNumbers = false,
 }: {
   creature: BattleCreature;
   className?: string;
-  compact?: boolean;
+  align?: "left" | "right";
+  showHpNumbers?: boolean;
 }) {
-  const { species, level, currentHp, maxHp, status } = creature;
+  const { species, level, currentHp, maxHp } = creature;
 
   return (
-    <div className={cn("rounded-xl border border-white/60 bg-white/90 p-3 shadow-sm backdrop-blur", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="display truncate text-base font-bold leading-tight">
-            {titleCase(species.name)}
-          </h3>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
-              Lv {level}
-            </span>
-            <TypeBadge type={species.primaryType} size="sm" />
-            {species.secondaryType && <TypeBadge type={species.secondaryType} size="sm" />}
-          </div>
-        </div>
-        <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-muted-foreground">
+    <div
+      className={cn(
+        "rounded-[14px] border-[3px] border-foreground/80 bg-white/95 px-3 py-2 shadow-[0_4px_0_rgba(0,0,0,0.18)] backdrop-blur",
+        align === "right" ? "skew-x-0" : "skew-x-0",
+        className,
+      )}
+    >
+      <div className={cn("flex items-center gap-2", align === "right" && "justify-end")}>
+        <h3 className="display truncate text-[15px] font-extrabold leading-none">
+          {titleCase(species.name)}
+        </h3>
+        <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+          Lv {level}
+        </span>
+        <span className="ml-auto rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-muted-foreground">
           #{pad3(species.pokedexNumber)}
         </span>
       </div>
 
-      <div className={cn("mt-2", compact && "mt-1.5")}>
-        <div className="mb-1 flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
-          <span>HP</span>
-          <span>
+      <div className="mt-1.5 flex items-center gap-2">
+        <span className="display text-[10px] font-extrabold tracking-wider text-amber-600">HP</span>
+        <div className="flex-1">
+          <HpBar current={currentHp} max={maxHp} />
+        </div>
+      </div>
+
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
+          <TypeBadge type={species.primaryType} size="sm" />
+          {species.secondaryType && <TypeBadge type={species.secondaryType} size="sm" />}
+        </div>
+        {showHpNumbers && (
+          <span className="tabular-nums text-[11px] font-bold text-foreground/80">
             {currentHp} / {maxHp}
           </span>
-        </div>
-        <HpBar current={currentHp} max={maxHp} />
+        )}
       </div>
-      <div className={cn("mt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground", compact && "mt-1.5")}>
-        {status}
-      </div>
-    </div>
-  );
-}
-
-function TeamSelector({
-  player,
-  activePlayerId,
-  onSelectPlayer,
-}: {
-  player: BattleCreature[];
-  activePlayerId: string;
-  onSelectPlayer: (id: string) => void;
-}) {
-  if (player.length <= 1) return <SideLabel label="Your team" />;
-
-  return (
-    <div className="flex max-w-[72%] flex-wrap items-center gap-1.5">
-      <SideLabel label="Your team" />
-      {player.map((creature) => (
-        <button
-          key={creature.species.id}
-          type="button"
-          onClick={() => onSelectPlayer(creature.species.id)}
-          className={cn(
-            "rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-sm backdrop-blur transition",
-            activePlayerId === creature.species.id
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-white/70 bg-white/80 text-foreground hover:bg-white",
-            creature.status === "fainted" && "opacity-55",
-          )}
-        >
-          {titleCase(creature.species.name)}
-        </button>
-      ))}
     </div>
   );
 }
@@ -165,24 +172,6 @@ function ShowcaseEmpty({ label, className }: { label: string; className?: string
   return (
     <div className={cn("z-10 text-sm font-semibold text-muted-foreground", className)}>
       {label}
-    </div>
-  );
-}
-
-function SideLabel({ label }: { label: string }) {
-  return (
-    <div className="inline-flex rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-foreground/80 shadow-sm backdrop-blur">
-      {label}
-    </div>
-  );
-}
-
-function VsBadge() {
-  return (
-    <div className="absolute left-1/2 top-[49%] z-20 -translate-x-1/2 -translate-y-1/2">
-      <div className="display grid h-14 w-14 place-items-center rounded-full bg-gradient-fire text-xl font-extrabold text-white shadow-pop ring-4 ring-white/70">
-        VS
-      </div>
     </div>
   );
 }

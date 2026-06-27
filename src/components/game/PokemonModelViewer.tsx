@@ -138,7 +138,7 @@ export function PokemonModelViewer({
       observer.disconnect();
       window.cancelAnimationFrame(frameId);
       scene.traverse((object) => {
-        if ("geometry" in object) object.geometry?.dispose?.();
+        if ("geometry" in object) (object as { geometry?: { dispose?: () => void } }).geometry?.dispose?.();
         if ("material" in object) {
           const material = object.material as THREE.Material | THREE.Material[] | undefined;
           if (Array.isArray(material)) material.forEach((item) => item.dispose());
